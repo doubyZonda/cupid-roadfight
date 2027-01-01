@@ -4,18 +4,32 @@ local bg
 local menuBg
 local menuMusic
 local stat = "menu"
+local scene = "walk"
+local ask_talk
+local fight_talk
+local love_talk
+local ignore_talk
+local currentVoice
+local bobTimer = 0
 local titleFont
 local menuFont
 local startBtn= {}
 local descFont
 local controlsBg
 local fightMusic
-
+local dialogueText = ""
+local turn = "player"
+local botTimer = 0
+local battleMsg = "YOUR TURN MAKE A MOVE"
 
 function love.load()
   bg = love.graphics.newImage("assets/background.png")
   p1.img = love.graphics.newImage("assets/player1.png")
   p2.img = love.graphics.newImage("assets/player2.png")
+  ask_talk = love.audio.newSource("assets/ask_talk.mp3", "static")
+  love_talk = love.audio.newSource("assets/love_talk.mp3", "static")
+  ignore_talk = love.audio.newSource("assets/ignore_talk.mp3", "static")
+  fight_talk = love.audio.newSource("assets/fight_talk.mp3", "static")
   p1.scale = 3
   p2.scale = 3
   p2.x = 0
@@ -40,11 +54,16 @@ function love.load()
   descFont = love.graphics.newFont("assets/font.ttf", 24)
   descFont:setFilter("nearest", "nearest")
   controlsBg = love.graphics.newImage("assets/controls.png")
-
+  p1.hp = 100
+  p1.maxHp = 100
+  p2.hp = 100
+  p2.maxHp = 100
+  p2.mana = 20
+  p2.maxMana = 100
 end
 
 function love.draw()
-
+  love.graphics.setColor(1, 1, 1)
   if stat == "menu" then
     love.graphics.draw(menuBg, 0 , 0 )
     love.graphics.setFont(titleFont)
@@ -66,6 +85,39 @@ function love.draw()
   love.graphics.draw(bg,0,0,0, 1.2,2)
   love.graphics.draw(p1.img, p1.x, p1.y,0, p1.scale, p1.scale)
   love.graphics.draw(p2.img, p2.x, p2.y, 0, p2.scale, p2.scale)
+    if scene == "ask" then
+      love.graphics.setColor(0, 0, 0, 0.8)
+      love.graphics.rectangle("fill", 80, 400, 650 , 150, 10)
+      love.graphics.rectangle("line", 80, 400, 650, 150, 10)
+      love.graphics.setFont(descFont)
+      love.graphics.printf(dialogueText, 100, 400, 600, "left")
+      love.graphics.setFont(menuFont)
+      love.graphics.printf("FIGHT", 80, 500, 200, "center")
+      love.graphics.printf("TALK", 300, 500, 200, "center")
+      love.graphics.printf("IGNORE", 500, 500, 200, "center")
+    elseif scene == "ignore" or scene == "reply" then
+      love.graphics.setColor(0,0,0,0.8)
+      love.graphics.rectangle("fill", 80, 430, 650, 120, 10)
+      love.graphics.setColor(1,1,1)
+      love.graphics.rectangle("line", 80, 430, 650, 120, 10)
+      love.graphics.setFont(menuFont)
+      love.graphics.printf(dialogueText, 100, 470, 600, "center")
+    elseif scene == "fight" then
+      love.graphics.setColor(0,0,0,0.85)
+      love.graphics.rectangle("fill", 50, 400, 700, 160, 10)
+      love.graphics.setColor(1, 1, 1)
+      love.graphics.rectangle("line", 50, 400, 700, 160, 10)
+      love.graphics.setFont(descFont)
+      love.graphics.printf(battleMsg, 70, 425, 650, "center")
+      if turn == "player" then 
+        love.graphics.setFont(menuFont)
+        love.graphics.printf("ATTACK", 60, 500, 160, "center")
+        love.graphics.printf("SKILL", 230 , 500, 160, "center")
+        love.graphics.printf("DEFENSE", 400, 500, 170, "center")
+        love.graphics.printf("TALK", 570, 500, 170, "center")
+      end
+      
+    end
   end
 end
 
@@ -79,11 +131,61 @@ function love.update(dt)
     if not fightMusic:isPlaying() then
       fightMusic:play()
     end
-
+      if scene == "walk" then
   if p1.x > 400 then p1.x = p1.x - 150 * dt end
   if p1.y < 200 then p1.y = p1.y + 150 * dt end
   if p2.x < 200 then p2.x = p2.x + 150 * dt end
   if p2.y > 200 then p2.y = p2.y - 150 * dt end
+
+  if p1.x <= 400 and p1.y >= 200 and p2.x >= 200 and p2.y <= 200 then
+    scene = "ask"
+    dialogueText = "WHAT DO YOU WANT?"
+    currentVoice = ask_talk
+    currentVoice:play()
+end
+elseif scene == "ask" then
+  if currentVoice and currentVoice:isPlaying() then
+    bobTimer = bobTimer + dt
+    p2.y = 200 + math.sin(bobTimer * 18) * 6
+  else
+      p2.y = 200
+  end
+elseif scene == "reply" then
+  if currentVoice and currentVoice:isPlaying() then
+    bobTimer = bobTimer + dt
+    p2.y = 200 + math.sin(bobTimer * 18) * 6
+  else
+    p2.y = 200
+    scene = "fight"
+  end
+    elseif scene == "ignore" then
+      if currentVoice and currentVoice:isPlaying() then
+        bobTimer = bobTimer + dt
+        p1.y = 200 + math.sin(bobTimer * 18) * 6
+      else
+        p1.y = 200
+        bobTimer = 0
+        dialogueText = "DON'T IGNORE ME LET'S FIGHT"
+        currentVoice = fight_talk
+        currentVoice:play()
+        scene = "reply"
+      end
+    elseif scene == "fight" then
+      if turn == "bot" then
+        botTimer = botTimer + dt
+        if botTimer >= 1.2 then
+          botTimer = 0
+          local dmg = 15
+          if p2.defending then
+            dmg = math.floor(dmg * 0.85) -- absorbing 15% of the dammage
+        p2.defending = false
+          end
+          p2.hp = math.max(0, p2.hp - dmg)
+          battleMsg = "OPPONENT HIT YOU AND CAUSED " .. dmg .. " DAMAGE"
+          turn = "player"
+end
+end
+end
   end
 end
 
@@ -107,11 +209,58 @@ if button == 1 then
       if x >= 300 and x <= 500 and y >= 480 and y <=540 then
         stat = "menu"
       end
-    end
-  end
+    elseif stat == "play" and scene == "ask" then
+      if x >= 80 and x <= 290 and y >= 475 and y <= 530 then
+        if currentVoice then currentVoice:stop() end
+        bobTimer = 0
+        dialogueText = "LET'S FIGHT"
+        currentVoice = fight_talk
+        currentVoice:play()
+        scene = "reply"
+      elseif x >= 300 and x <=500 and y >= 475 and y <= 530 then
+        if currentVoice then currentVoice:stop() end
+        bobTimer = 0
+        dialogueText = "WAIT... I DO LOVE YOU"
+        currentVoice= love_talk
+        currentVoice:play()
+        scene = "reply"
+          elseif x >= 500 and x <= 700 and y >= 480 and y <= 530 then
+            if currentVoice then currentVoice:stop() end
+            bobTimer = 0 
+            dialogueText = "..."
+            currentVoice = ignore_talk
+            currentVoice:play()
+            scene = "ignore"
+          end
+        elseif stat == "play" and scene == "fight" and turn == "player" then
+          if x >= 60 and x <= 220 and y >= 480 and y <= 540 then
+            p1.hp = math.max(0, p1.hp - 15)
+            battleMsg = "YOU DEALT 15 DAMAGE FOR YOUR OPPONENT"
+            turn = "bot"
+          elseif x >= 230 and x <= 400 and y >= 480 and y <= 540 then
+            if p2.mana >= 50 then
+             p2.mana = p2.mana - 50
+              p1.hp = math.max(0, p1.hp - 35)  
+              battleMsg = "POWERFUL HIT, 35 DAMAGE DEALT"
+              turn = "bot"
+            else 
+            battleMsg = "NOT ENOUGH MANA NEED 50"
+            end
+          elseif x >= 400 and x <= 570 and y >= 480 and y <= 540 then
+            p2.mana = math.min(p2.maxMana, p2.mana + 15)
+            p2.defending = true 
+            battleMsg = "DEFENSE, +15 MANA & -30% DAMAGE"
+            turn = "bot"
+            
+            elseif x >= 580 and x <= 750 and y >= 480 and y <= 540 then
+            if math.random (1, 100) == 1 then
+              battleMsg = "OMG... YOU FOUND THE LOVE OF YOUR LIFE, 1% MIRACLE"
+            else
+              battleMsg = "YOU TRIED TO TALK.. IT FAILED. NOW FACE CONSEQUENCES"
+              turn = "bot"
+          
 end
-
-
-
-
-
+end
+end
+end
+  end 
