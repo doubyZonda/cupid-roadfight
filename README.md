@@ -3,7 +3,7 @@
 this is a game about a person (you) aprroching a random guy. you can choose to
 fight him/her, ignore him/her, ("maybe he/she is the lovev of your life?")
 
-this game was made using (cupid)[https://cupid.hackclub.com/] and is programed using LOVE2D
+this game was made using [cupid](https://cupid.hackclub.com/) and is programed using [LOVE2D](https://love2d.org/)
 
 ## Features
 
@@ -20,6 +20,10 @@ this game was made using (cupid)[https://cupid.hackclub.com/] and is programed u
 6- own made assets
 
 7- made with <3
+
+## How to play 
+
+you can play it here using [cupid](https://cupid.hackclub.com/play/5t3q4gkac)]
 
 ## Screen shots
 
