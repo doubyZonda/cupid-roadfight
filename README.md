@@ -1,10 +1,28 @@
-# RoadFight
+# ROAD FIGHT
 
-[![RoadFight](https://cupid.hackclub.com/api/games/5t3q4gkacp/thumbnail.png?v=472158480d11)](https://cupid.hackclub.com/play/5t3q4gkacp)
+this is a game about a person (you) aprroching a random guy. you can choose to
+fight him/her, ignore him/her, ("maybe he/she is the lovev of your life?")
 
-This game is a fighting game with dialogues and abilities, mana and levels for people you face.
-made with LOVE2D, and for that, there is a chance in the game that you can find love
+this game was made using (cupid)[https://cupid.hackclub.com/] and is programed using LOVE2D
 
-**[Play it on Cupid](https://cupid.hackclub.com/play/5t3q4gkacp)**
+## Features
 
-Made with [Cupid](https://cupid.hackclub.com), a Hack Club program, in [LÖVE](https://love2d.org). Cupid updates this repository each time a devlog is posted from the game’s editor, so changes made here on GitHub are replaced by the next one. To write your own README, add a README.md to the game in the editor.
+1- you can completely choose your own decesion
+
+2- you control the scenario
+
+3- random bot decesion so be careful
+
+4- built in main menu and fights scene music
+
+5- audio for each decesion
+
+6- own made assets
+
+7- made with <3
+
+## Screen shots
+
+## Technologies used
+
+just Lua "it is enough :)
